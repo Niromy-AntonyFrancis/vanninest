@@ -1,0 +1,8 @@
+Participant code,Role,Task,Expected result,Completed yes or no,Seconds,Errors,Ease 1 to 5,Improvement
+S1,Student,Search shared rooms under Rs 10000 with water included,Only matching results,,,,,
+S2,Student,Compare two listings,Correct costs and distance displayed,,,,,
+S3,Student,Use map to open room,Correct details open,,,,,
+S4,Student,Save real listing and check vacancy notification,Notice appears after owner changes vacancy,,,,,
+S5,Student,Switch language and find an affordable room,Matching results appear,,,,,
+O1,Owner,Submit room with three images and in-district pin,Pending review,,,,,
+O2,Owner,Mark approved listing full,Removed from available results,,,,,
