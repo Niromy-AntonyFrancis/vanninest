@@ -13,19 +13,69 @@ $config=require __DIR__.'/../config.php';
 $local=in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);
 $types=['Single room','Shared room','Home'];
 $amenities=['Wi-Fi','Kitchen','Attached bathroom','Study desk','No water bill','Fan','Air conditioning'];
+
 function h($v){return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+
 function icon($name,$size=18){return '<svg width="'.$size.'" height="'.$size.'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/icons.svg#'.$name.'"/></svg>';}
 function csrf(){echo '<input type="hidden" name="csrf" value="'.h($_SESSION['token']).'">';}
 function check($ok,$message){if(!$ok)throw new DomainException($message);}
 function go($url='index.php',$message=''){if($message!=='')$_SESSION['flash']=$message;header('Location: '.$url,true,303);exit;}
-function dbConnect($serverOnly=false){
- global $config;
- $dsn="mysql:host={$config['host']};port={$config['port']};charset=utf8mb4";
- if(!$serverOnly)$dsn.=';dbname='.$config['database'];
- $db=new PDO($dsn,$config['user'],$config['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
- $db->exec("SET time_zone='+05:30'");
- return $db;
+
+function dbConnect($serverOnly = false)
+{
+    global $config;
+
+    // Build MySQL connection string
+    $dsn = "mysql:host={$config['host']};"
+         . "port={$config['port']};"
+         . "charset=utf8mb4";
+
+    if (!$serverOnly) {
+        $dsn .= ";dbname={$config['database']}";
+    }
+
+    // PDO options
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_PERSISTENT => false
+    ];
+
+    // Configure TLS for TiDB Cloud
+    if (!empty($config['ssl_ca'])) {
+
+        $caFile = $config['ssl_ca'];
+
+        if (!is_file($caFile)) {
+            throw new RuntimeException(
+                "TiDB CA certificate not found: " . $caFile
+            );
+        }
+
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $caFile;
+
+        if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[
+                constant('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')
+            ] = true;
+        }
+    }
+
+    // Connect to database
+    $db = new PDO(
+        $dsn,
+        $config['user'],
+        $config['password'],
+        $options
+    );
+
+    // Sri Lankan timezone
+    $db->exec("SET time_zone = '+05:30'");
+
+    return $db;
 }
+
 function q($sql,$params=[]){global $db;$s=$db->prepare($sql);$s->execute($params);return $s;}
 function one($sql,$params=[]){return q($sql,$params)->fetch();}
 function field($key,$min=1,$max=120){
