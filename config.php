@@ -1,4 +1,3 @@
-
 <?php
 // VanniNest database configuration
 
