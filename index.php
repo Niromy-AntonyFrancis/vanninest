@@ -1,4 +1,7 @@
 <?php
+if (isset($_GET['photo'])) {
+    ob_start();
+}
 require __DIR__.'/private/start.php';
 require __DIR__.'/private/gallery.php';
 require __DIR__.'/private/upgrade.php';
@@ -25,7 +28,13 @@ if(isset($_GET['photo'])){
  if($slot!==1)$args[]=$slot;
  $photo=one("SELECT mime,image FROM $table JOIN rooms ON rooms.id=room_id WHERE rooms.id=? AND (status='Approved' OR owner_id=? OR ?=1)".$where,$args);
  if(!$photo){http_response_code(404);exit;}
- header('Content-Type: '.$photo['mime']);echo $photo['image'];exit;
+ 
+  ob_end_clean();
+
+  header('Content-Type: '.$photo['mime']);
+  echo $photo['image'];
+  exit;
+  
 }
 $p=(string)($_GET['p']??'explore');
 $back='index.php?'.http_build_query($_GET);
