@@ -139,8 +139,8 @@ function passwordInputs($new=true){?><label>Password<input type="password" autoc
 
 // Canonical areas shared by search, listing submission and review.
 $areas=['Vavuniya','Vavuniya Town','Pambaimadu','Pambaimadu Road','Mannar Road',
- 'Cheddikulam','Kanagarayankulam','Kovilkulam','Madukanda','Nedunkeni','Omanthai',
- 'Pavatkulam','Ulukkulam','Vavuniya North','Vavuniya South','Vengalacheddikulam'];
+ 'Kurumankadu','Kanagarayankulam','Nelukkulam','veappangkulam','thonikkal','puvarasangkulam',
+ 'Pavatkulam','Nelukkulam','Vavuniya North','Vavuniya South','hostel road','ammachi road'];
 function validFeatures($input){
  global $amenities;
  return array_values(array_intersect($amenities,array_filter((array)$input,'is_string')));
