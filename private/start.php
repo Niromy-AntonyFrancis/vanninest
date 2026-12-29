@@ -4,12 +4,39 @@ date_default_timezone_set('Asia/Colombo');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' blob: data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+
+$config = require __DIR__.'/../config.php';
+
 session_name('vanninest');
-session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>rtrim(str_replace('\\','/',dirname(($_SERVER['SCRIPT_NAME']??'index.php'))),'/').'/']);
+
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+ini_set('session.gc_maxlifetime', '3600');
+
+session_set_cookie_params([
+    'httponly' => true,
+    'secure' => getenv('APP_ENV') === 'production'
+        || (!empty($_SERVER['HTTPS'])
+        && $_SERVER['HTTPS'] !== 'off'),
+    'samesite' => 'Lax',
+    'path' => '/'
+]);
+
+if (PHP_SAPI !== 'cli') {
+    require_once __DIR__.'/session.php';
+
+    session_set_save_handler(
+        new DatabaseSessionHandler(dbConnect()),
+        true
+    );
+}
+
 session_start();
+
 header('Cache-Control: private, no-store');
+
 $_SESSION['token'] ??= bin2hex(random_bytes(32));
-$config=require __DIR__.'/../config.php';
+
 $local=in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);
 $types=['Single room','Shared room','Home'];
 $amenities=['Wi-Fi','Kitchen','Attached bathroom','Study desk','No water bill','Fan','Air conditioning'];

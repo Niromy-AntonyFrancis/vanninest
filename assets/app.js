@@ -34,6 +34,7 @@ if (editor) {
     picker.required = retained < 3;
     let message = count < 3 || count > 6 ? 'Keep 3–6 photos in total.' : '';
     if (selected.some(f => f.size > 2097152)) message = 'Each photo must be 2 MB or smaller.';
+    if (selected.reduce((sum, f) => sum + f.size, 0) > 4000000) message = 'Total new photos must be 4 MB or smaller.';
     if (selected.some(f => !['image/jpeg','image/png','image/webp'].includes(f.type))) message = 'Choose JPG, PNG or WebP files.';
     picker.setCustomValidity(message);
     byId('photo-count').textContent = count + ' of 6 photos. ' + message;

@@ -24,6 +24,13 @@ function uploadBatch(){
   check($info&&in_array($info['mime'],['image/jpeg','image/png','image/webp'],true)&&$info[0]*$info[1]<=30000000,'Choose a valid JPG, PNG or WebP photo under 30 megapixels.');
   $result[]=['mime'=>$info['mime'],'image'=>file_get_contents($path)];
  }
+ $totalBytes = array_sum(array_map(
+    fn($item) => strlen($item['image']),
+    $result
+));
+
+check($totalBytes <= 4000000,
+    'Total new photos must be 4 MB or smaller.');
  return $result;
 }
 function saveGallery($id,$batch){
@@ -49,7 +56,7 @@ function saveGallery($id,$batch){
 function photoEditor($id){
  $slots=gallerySlots($id);?>
  <fieldset class="photo-editor"><legend>Property photos (3–6 required)</legend>
- <p>Choose different JPG, PNG or WebP images up to 2 MB each. The first photo is the cover.</p>
+ <p>Choose 3–6 different JPG, PNG or WebP photos, up to 2 MB each and 4 MB total per upload. The first photo is the cover.</p>
  <div class="thumbs"><?php foreach($slots as $slot):?>
  <label class="existing"><img src="?photo=<?=(int)$id?>&amp;slot=<?=$slot?>" alt="Saved photo <?=$slot?>"><span><input type="checkbox" name="remove[]" value="<?=$slot?>"> Remove</span></label>
  <?php endforeach?></div>
